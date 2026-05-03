@@ -1,0 +1,1672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NSG127.4 Pre-Clinical Examination</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f1b35;
+    --navy-mid: #1a2d52;
+    --navy-light: #243d6e;
+    --gold: #c9a84c;
+    --gold-light: #e8c96a;
+    --cream: #f8f4ec;
+    --white: #ffffff;
+    --green: #2d7a4f;
+    --green-light: #e8f5ee;
+    --red: #b03a2e;
+    --red-light: #fdf0ee;
+    --grey: #6b7280;
+    --border: #dde3ee;
+    --shadow: 0 4px 24px rgba(15,27,53,0.12);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    min-height: 100vh;
+    color: var(--navy);
+  }
+
+  /* ── SCREEN MANAGEMENT ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── LOGIN SCREEN ── */
+  #loginScreen {
+    min-height: 100vh;
+    background: linear-gradient(145deg, var(--navy) 0%, var(--navy-mid) 60%, var(--navy-light) 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .login-card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 44px 40px;
+    width: 100%;
+    max-width: 440px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .login-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+  }
+
+  .school-header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .school-crest {
+    width: 64px; height: 64px;
+    background: var(--navy);
+    border-radius: 50%;
+    margin: 0 auto 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+  }
+
+  .school-header h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 15px;
+    color: var(--navy);
+    line-height: 1.4;
+  }
+
+  .school-header p {
+    font-size: 12px;
+    color: var(--grey);
+    margin-top: 4px;
+  }
+
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0 -40px 28px;
+  }
+
+  .exam-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--navy);
+    text-align: center;
+    margin-bottom: 6px;
+  }
+
+  .exam-subtitle {
+    font-size: 13px;
+    color: var(--grey);
+    text-align: center;
+    margin-bottom: 28px;
+  }
+
+  .form-group { margin-bottom: 18px; }
+
+  .form-group label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 13px 16px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--navy);
+    background: var(--cream);
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+
+  .form-group input:focus, .form-group select:focus {
+    outline: none;
+    border-color: var(--navy-mid);
+    background: var(--white);
+  }
+
+  .form-group input::placeholder { color: #aab; }
+
+  .btn-start {
+    width: 100%;
+    padding: 15px;
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: background 0.2s, transform 0.1s;
+    letter-spacing: 0.03em;
+  }
+
+  .btn-start:hover { background: var(--navy-light); }
+  .btn-start:active { transform: scale(0.98); }
+
+  .error-msg {
+    background: var(--red-light);
+    color: var(--red);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-top: 12px;
+    display: none;
+    font-weight: 500;
+  }
+
+  /* ── EXAM SCREEN ── */
+  #examScreen { display: none; min-height: 100vh; }
+  #examScreen.active { display: flex; flex-direction: column; }
+
+  .exam-topbar {
+    background: var(--navy);
+    color: var(--white);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  }
+
+  .topbar-left { display: flex; flex-direction: column; }
+
+  .topbar-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+  }
+
+  .topbar-name { font-size: 14px; font-weight: 500; }
+
+  .topbar-center {
+    text-align: center;
+    flex: 1;
+  }
+
+  .timer-display {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--white);
+    letter-spacing: 0.05em;
+  }
+
+  .timer-display.warning { color: #ff9f43; }
+  .timer-display.danger { color: #ff6b6b; animation: pulse 1s infinite; }
+
+  @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.5; } }
+
+  .topbar-right {
+    text-align: right;
+  }
+
+  .progress-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  .progress-count { font-size: 14px; font-weight: 500; }
+
+  /* Progress bar */
+  .progress-bar-wrap {
+    background: var(--navy-mid);
+    height: 4px;
+    position: sticky;
+    top: 57px;
+    z-index: 99;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    transition: width 0.4s ease;
+  }
+
+  /* Question Navigator */
+  .q-nav-wrap {
+    background: var(--navy-mid);
+    padding: 10px 16px;
+    overflow-x: auto;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .q-nav-wrap::-webkit-scrollbar { display: none; }
+
+  .q-nav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    margin-right: 4px;
+    transition: all 0.15s;
+    color: rgba(255,255,255,0.6);
+    background: rgba(255,255,255,0.08);
+    flex-shrink: 0;
+  }
+
+  .q-nav-btn.answered { background: var(--gold); color: var(--navy); border-color: var(--gold-light); }
+  .q-nav-btn.current { border-color: var(--white); color: var(--white); background: rgba(255,255,255,0.15); }
+  .q-nav-btn.flagged { background: rgba(255,159,67,0.3); border-color: #ff9f43; color: #ff9f43; }
+  .q-nav-btn.answered.flagged { background: linear-gradient(135deg, var(--gold) 50%, rgba(255,159,67,0.6) 50%); }
+
+  /* Main content */
+  .exam-content {
+    flex: 1;
+    padding: 24px 20px;
+    max-width: 780px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .section-badge {
+    display: inline-block;
+    background: var(--navy);
+    color: var(--gold);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+
+  .question-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 28px;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+    border: 1.5px solid var(--border);
+    animation: slideIn 0.3s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-number-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .q-num {
+    background: var(--navy);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.05em;
+  }
+
+  .flag-btn {
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--grey);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s;
+  }
+
+  .flag-btn.active { border-color: #ff9f43; color: #ff9f43; background: rgba(255,159,67,0.08); }
+
+  .q-text {
+    font-size: 16px;
+    line-height: 1.65;
+    color: var(--navy);
+    margin-bottom: 22px;
+    font-weight: 400;
+  }
+
+  .sata-hint {
+    display: inline-block;
+    background: #fff3cd;
+    color: #856404;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    border: 1px solid #ffc107;
+  }
+
+  .options-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+
+  .option-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--cream);
+    position: relative;
+  }
+
+  .option-item:hover { border-color: var(--navy-mid); background: var(--white); }
+
+  .option-item.selected {
+    border-color: var(--navy);
+    background: linear-gradient(135deg, #e8eef8, #f0f4fc);
+    box-shadow: 0 2px 8px rgba(15,27,53,0.1);
+  }
+
+  .option-bubble {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--grey);
+    flex-shrink: 0;
+    transition: all 0.2s;
+    margin-top: 1px;
+  }
+
+  .option-item.selected .option-bubble {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--gold);
+  }
+
+  /* SATA uses checkbox styling */
+  .option-item.sata-option .option-bubble {
+    border-radius: 6px;
+  }
+
+  .option-text { font-size: 14px; line-height: 1.55; color: var(--navy); flex: 1; }
+
+  /* Navigation buttons */
+  .nav-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+    padding-bottom: 30px;
+  }
+
+  .btn-nav {
+    flex: 1;
+    padding: 14px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid var(--border);
+    background: var(--white);
+    color: var(--navy);
+  }
+
+  .btn-nav:hover { border-color: var(--navy-mid); background: var(--cream); }
+  .btn-nav:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .btn-nav.primary {
+    background: var(--navy);
+    color: var(--white);
+    border-color: var(--navy);
+  }
+
+  .btn-nav.primary:hover { background: var(--navy-light); }
+
+  .btn-submit {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, var(--green), #3a9b63);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    margin-top: 8px;
+    margin-bottom: 30px;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+    box-shadow: 0 4px 16px rgba(45,122,79,0.35);
+  }
+
+  .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(45,122,79,0.4); }
+
+  /* ── RESULTS SCREEN ── */
+  #resultsScreen { display: none; }
+  #resultsScreen.active { display: block; }
+
+  .results-container {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 28px 20px 50px;
+  }
+
+  .results-header {
+    background: var(--navy);
+    border-radius: 16px;
+    padding: 32px;
+    text-align: center;
+    color: var(--white);
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .results-header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .result-icon { font-size: 52px; margin-bottom: 12px; }
+
+  .result-student-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    margin-bottom: 4px;
+  }
+
+  .result-student-code {
+    font-size: 13px;
+    color: var(--gold);
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    margin-bottom: 24px;
+  }
+
+  .score-ring-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .score-ring {
+    width: 130px;
+    height: 130px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .score-ring svg {
+    position: absolute;
+    top: 0; left: 0;
+    transform: rotate(-90deg);
+  }
+
+  .score-ring-bg { fill: none; stroke: rgba(255,255,255,0.15); stroke-width: 10; }
+
+  .score-ring-fill {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 10;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1.5s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .score-center { text-align: center; position: relative; z-index: 1; }
+  .score-pct { font-family: 'DM Serif Display', serif; font-size: 36px; color: var(--white); }
+  .score-label { font-size: 11px; color: rgba(255,255,255,0.6); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .pass-fail-badge {
+    display: inline-block;
+    padding: 6px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .pass-fail-badge.pass { background: var(--green); color: var(--white); }
+  .pass-fail-badge.fail { background: var(--red); color: var(--white); }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 18px 14px;
+    text-align: center;
+    border: 1.5px solid var(--border);
+  }
+
+  .stat-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--navy);
+    display: block;
+  }
+
+  .stat-val.correct { color: var(--green); }
+  .stat-val.wrong { color: var(--red); }
+
+  .stat-lbl {
+    font-size: 11px;
+    color: var(--grey);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    font-weight: 600;
+  }
+
+  /* Review section */
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--navy);
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .review-item {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 12px;
+    border: 1.5px solid var(--border);
+  }
+
+  .review-item.correct-ans { border-left: 4px solid var(--green); }
+  .review-item.wrong-ans { border-left: 4px solid var(--red); }
+
+  .review-q-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+
+  .review-q-num {
+    background: var(--navy);
+    color: var(--gold);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .review-q-text { font-size: 14px; line-height: 1.55; color: var(--navy); font-weight: 500; }
+
+  .review-answers { display: flex; flex-direction: column; gap: 6px; }
+
+  .review-ans-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+    padding: 6px 10px;
+    border-radius: 7px;
+  }
+
+  .review-ans-row.student-correct { background: var(--green-light); color: var(--green); }
+  .review-ans-row.student-wrong { background: var(--red-light); color: var(--red); }
+  .review-ans-row.correct-show { background: var(--green-light); color: var(--green); }
+  .review-ans-row.skipped { background: #f1f5f9; color: var(--grey); }
+
+  .ans-icon { font-size: 14px; flex-shrink: 0; }
+
+  /* Admin screen */
+  #adminScreen { display: none; }
+  #adminScreen.active { display: block; }
+
+  .admin-wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 20px 60px;
+  }
+
+  .admin-topbar {
+    background: var(--navy);
+    color: var(--white);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .admin-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+  }
+
+  .admin-subtitle { font-size: 12px; color: var(--gold); }
+
+  .btn-admin {
+    padding: 8px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid var(--gold);
+    background: transparent;
+    color: var(--gold);
+    transition: all 0.2s;
+  }
+
+  .btn-admin:hover { background: var(--gold); color: var(--navy); }
+
+  .admin-table-wrap {
+    background: var(--white);
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1.5px solid var(--border);
+    box-shadow: var(--shadow);
+    margin-top: 24px;
+    overflow-x: auto;
+  }
+
+  .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 600px;
+  }
+
+  .admin-table th {
+    background: var(--navy);
+    color: var(--gold);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 14px 16px;
+    text-align: left;
+  }
+
+  .admin-table td {
+    padding: 13px 16px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--navy);
+  }
+
+  .admin-table tr:last-child td { border-bottom: none; }
+  .admin-table tr:hover td { background: var(--cream); }
+
+  .score-pill {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .score-pill.pass { background: var(--green-light); color: var(--green); }
+  .score-pill.fail { background: var(--red-light); color: var(--red); }
+
+  .empty-admin {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--grey);
+  }
+
+  .empty-admin .big-icon { font-size: 48px; margin-bottom: 12px; }
+
+  /* Admin login */
+  .admin-login-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--navy);
+    color: var(--gold);
+    border: none;
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s;
+  }
+
+  .admin-login-btn:hover { transform: scale(1.1); }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    z-index: 300;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    backdrop-filter: blur(3px);
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal-box {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 32px;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+  }
+
+  .modal-box h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    margin-bottom: 8px;
+    color: var(--navy);
+  }
+
+  .modal-box p { font-size: 14px; color: var(--grey); margin-bottom: 20px; }
+
+  .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+
+  .btn-modal {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: 2px solid var(--border);
+    background: var(--white);
+    color: var(--navy);
+    transition: all 0.2s;
+  }
+
+  .btn-modal.danger {
+    background: var(--green);
+    color: var(--white);
+    border-color: var(--green);
+  }
+
+  .btn-modal.cancel { color: var(--grey); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--navy);
+    color: var(--white);
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-size: 14px;
+    font-weight: 500;
+    z-index: 500;
+    transition: transform 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+    white-space: nowrap;
+    border: 1px solid var(--gold);
+  }
+
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    .login-card { padding: 32px 24px; }
+    .exam-content { padding: 16px 14px; }
+    .question-card { padding: 20px 18px; }
+    .q-text { font-size: 15px; }
+    .stats-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-card { padding: 14px 10px; }
+    .stat-val { font-size: 22px; }
+    .nav-buttons { gap: 8px; }
+    .results-container { padding: 20px 14px 50px; }
+    .admin-wrap { padding: 20px 14px 50px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="screen active" style="display:flex;">
+  <div class="login-card">
+    <div class="school-header">
+      <div class="school-crest">🏛️</div>
+      <h3>Mindanao State University<br>College of Health Sciences</h3>
+      <p>Nursing Department · Marawi City</p>
+    </div>
+    <div class="divider"></div>
+    <div class="exam-title">NSG127.4</div>
+    <div class="exam-subtitle">Psychiatric & Mental Health Nursing<br>Pre-Clinical Examination (Pre-Test)</div>
+
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" id="studentName" placeholder="e.g. Juan dela Cruz" autocomplete="off">
+    </div>
+
+    <div class="form-group">
+      <label>Section</label>
+      <input type="text" id="studentSection" placeholder="e.g. BSN 3A" autocomplete="off">
+    </div>
+
+    <div class="form-group">
+      <label>Student Access Code</label>
+      <input type="text" id="accessCode" placeholder="Enter code given by instructor" autocomplete="off" style="letter-spacing:0.1em;">
+    </div>
+
+    <button class="btn-start" onclick="startExam()">Begin Examination →</button>
+    <div class="error-msg" id="loginError"></div>
+  </div>
+
+  <!-- Admin access button (bottom right) -->
+  <button class="admin-login-btn" onclick="openAdminModal()" title="Admin Access">🔒</button>
+</div>
+
+<!-- EXAM SCREEN -->
+<div id="examScreen" class="screen">
+  <div class="exam-topbar">
+    <div class="topbar-left">
+      <span class="topbar-label">Student</span>
+      <span class="topbar-name" id="topStudentName">—</span>
+    </div>
+    <div class="topbar-center">
+      <div class="timer-display" id="timerDisplay">1:30:00</div>
+      <div style="font-size:10px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:0.08em;">Time Remaining</div>
+    </div>
+    <div class="topbar-right">
+      <div class="progress-label">Question</div>
+      <div class="progress-count"><span id="topQNum">1</span> / 100</div>
+    </div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill" style="width:1%"></div>
+  </div>
+  <div class="q-nav-wrap" id="qNav"></div>
+
+  <div class="exam-content" id="examContent">
+    <!-- Question rendered here -->
+  </div>
+</div>
+
+<!-- RESULTS SCREEN -->
+<div id="resultsScreen" class="screen">
+  <div class="results-container" id="resultsContainer"></div>
+</div>
+
+<!-- ADMIN SCREEN -->
+<div id="adminScreen" class="screen">
+  <div class="admin-topbar">
+    <div>
+      <div class="admin-title">📋 Exam Results Dashboard</div>
+      <div class="admin-subtitle">NSG127.4 Pre-Clinical Examination</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn-admin" onclick="exportCSV()">⬇ Export CSV</button>
+      <button class="btn-admin" onclick="clearResults()">🗑 Clear All</button>
+      <button class="btn-admin" onclick="showLogin()">← Back</button>
+    </div>
+  </div>
+  <div class="admin-wrap">
+    <div id="adminTableContainer"></div>
+  </div>
+</div>
+
+<!-- Submit Confirm Modal -->
+<div class="modal-overlay" id="submitModal">
+  <div class="modal-box">
+    <h3>Submit Examination?</h3>
+    <p id="submitModalMsg">Are you sure you want to submit? Please make sure you've answered all questions.</p>
+    <div class="modal-actions">
+      <button class="btn-modal cancel" onclick="closeModal('submitModal')">Go Back</button>
+      <button class="btn-modal danger" onclick="confirmSubmit()">✓ Submit Now</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Login Modal -->
+<div class="modal-overlay" id="adminModal">
+  <div class="modal-box">
+    <h3>🔒 Admin Access</h3>
+    <p>Enter the administrator password to view exam results.</p>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="adminPwd" placeholder="Admin password" onkeydown="if(event.key==='Enter')checkAdmin()">
+    </div>
+    <div class="error-msg" id="adminError" style="display:none;margin-top:8px;"></div>
+    <div class="modal-actions">
+      <button class="btn-modal cancel" onclick="closeModal('adminModal')">Cancel</button>
+      <button class="btn-modal danger" onclick="checkAdmin()" style="background:var(--navy);border-color:var(--navy);">Enter →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  CONFIGURATION — Change these as needed
+// ═══════════════════════════════════════════════════════════
+const CONFIG = {
+  adminPassword: '032126',
+  examDurationMinutes: 90,   // total exam time
+  passingScore: 75,          // percentage to pass
+  // Valid student access codes — add/remove as needed
+  validCodes: [
+    'C101', 'C102', 'C103', 'C104', 'C105',
+    'C106', 'C107', 'C108', 'C109', 'C1010', 'DEMO1234'
+  ]
+};
+
+// ═══════════════════════════════════════════════════════════
+//  QUESTIONS & ANSWER KEY
+// ═══════════════════════════════════════════════════════════
+const ANSWER_KEY = {
+  1:'D',2:'D',3:'D',4:'C',5:'B',6:'B',7:'A',8:'D',9:'B',10:'A',
+  11:'B',12:'A',13:'D',14:'C',15:'C',16:'D',17:'C',18:'A',19:'B',20:['A','D'],
+  21:'C',22:'B',23:'D',24:'A',25:'A',26:'B',27:'A',28:'C',29:'B',30:'B',
+  31:'C',32:'B',33:'D',34:'D',35:'C',36:'A',37:'B',38:'D',39:'B',40:'B',
+  41:'D',42:'C',43:'B',44:'C',45:'B',46:'D',47:'B',48:'C',49:'B',50:'B',
+  51:'B',52:'B',53:'A',54:'A',55:'B',56:'C',57:'A',58:['B','C','D'],59:'A',60:'B',
+  61:'C',62:'C',63:'A',64:'C',65:'A',66:'C',67:'C',68:'B',69:'B',70:'D',
+  71:'B',72:'A',73:'B',74:'B',75:'C',76:'C',77:'D',78:'A',79:'D',80:'D',
+  81:'A',82:'B',83:'A',84:'B',85:'D',86:'C',87:'A',88:'A',89:'C',90:'D',
+  91:'B',92:'C',93:'C',94:'C',95:'B',96:'A',97:'A',98:'A',99:'A',100:'C'
+};
+
+const SECTIONS = {
+  'Psychiatric & Mental Health Assessment': [1,20],
+  'Nurse-Patient Relationship (Therapeutic Relationships)': [21,40],
+  'Therapeutic Communication Techniques': [41,60],
+  'Psychopharmacology': [61,80],
+  'Psychotherapy': [81,100]
+};
+
+const QUESTIONS = [
+  {n:1,t:"A 22-year-old male presents with reduced attention span and difficulty maintaining concentration. During the mental status examination, you observe the patient to be easily distractible and making mistakes while counting backwards from 100. Which of the following is the most likely diagnosis?",o:['Generalized anxiety disorder','Bipolar d/o','Major depressive disorder','Attention deficit hyperactivity d/o']},
+  {n:2,t:"Which of the following is NOT a cause of stupor?",o:['Drug overdose resulting in depression of the central nervous system','Stroke','Depression','Hypertension']},
+  {n:3,t:"A 35-year-old female presents with mania, racing thoughts, and impulsivity. During the mental status examination, you observe the patient to be talkative and easily distracted. Which of the following is the most likely diagnosis?",o:['Generalized anxiety disorder','Major depressive disorder','Delirium','Bipolar disorder (manic)']},
+  {n:4,t:"What is the term for a delusion in which a person believes their body is rotting, infected, or has worms?",o:['Nihilistic delusion','Grandiose delusion','Somatic delusion','Erotomanic delusion']},
+  {n:5,t:"What is anomia?",o:['Difficulty understanding language','Difficulty speaking fluently','Difficulty with object naming','Difficulty with reading and writing']},
+  {n:6,t:"A patient is crying and reports feeling helpless. What term best describes their emotional state?",o:['Euthymic','Dysphoric','Euphoric','Labile']},
+  {n:7,t:"What is the difference between Anterograde Memory loss and Retrograde Memory loss?",o:['Anterograde memory loss affects the ability to learn new information while retrograde memory loss affects the ability to remember old information','Retrograde memory loss affects the ability to learn new information while anterograde memory loss affects the ability to remember old information','There is no difference between the two','Both affecting the ability to learn to remember new and old information equally']},
+  {n:8,t:"A patient reports seeing insects crawling on their skin. What type of hallucination is this an example of?",o:['Auditory','Visual','Olfactory','Tactile']},
+  {n:9,t:"What is the term for a delusion in which a person believes that someone is impersonating a familiar person such as a relative?",o:['Grandiose delusion','Capgras syndrome','Nihilistic delusion','Erotomanic delusion']},
+  {n:10,t:"A 70-year-old male presents with a history of fluctuant confusion and difficulty with tasks of daily living. During the examination, the patient has difficulty responding to simple questions that require minimal attention and is easily distracted by background noise. What is the most likely diagnosis for his findings?",o:['Delirium','Depression','Attention deficit hyperactivity disorder','Schizophrenia']},
+  {n:11,t:"What is the primary purpose of the Mini-Mental State Examination (MMSE)?",o:['To assess physical health','To evaluate cognitive function','To diagnose specific diseases','To measure personality traits']},
+  {n:12,t:"The MMSE assesses which of the following cognitive domains?",o:['Orientation, registration, attention, recall, and language','Motor skills, memory, and vision','Emotional stability, social skills, and reasoning','Physical strength, coordination, and balance']},
+  {n:13,t:"Which of the following is NOT a task included in the MMSE?",o:['Repeating a list of words','Identifying objects','Drawing a clock','Calculating the current year']},
+  {n:14,t:"A score of 24 or higher on the MMSE is generally considered:",o:['Indicative of severe cognitive impairment','Indicative of mild cognitive impairment','Suggestive of normal cognitive function','Not a reliable indicator of cognitive status']},
+  {n:15,t:"What is the maximum possible score on the MMSE?",o:['20','25','30','35']},
+  {n:16,t:"Danny who is diagnosed with bipolar disorder and acute mania, states to the nurse, 'Where is my daughter? I love Louis. Rain, rain go away. Dogs eat dirt.' The nurse interprets these statements as indicating which of the following?",o:['Echolalia','Neologism','Clang associations','Flight of ideas']},
+  {n:17,t:"During the mental status assessment, the client expresses the belief that the CIA is stalking him and plans to kidnap him. The best response by the nurse would be:",o:['"That makes no sense at all."','"You can tell me about that after I finish asking these questions."','"What kinds of things have been happening?"','"Why would the CIA be interested in you?"']},
+  {n:18,t:"The severe feeling of restlessness produced by some psychotropic medications, which is often misinterpreted by patients as anxiety or a recurrence of psychiatric symptoms, is known as:",o:['Akathisia','Akinesia','Bradykinesia','Dystonia']},
+  {n:19,t:"When documenting the mental status exam findings in the chart of a client with anorexia, the nurse notes poor judgment and insight. Which client statement would support this impression?",o:['"I know I have a problem. I need help."','"Others are just trying to keep me from looking good."','"I know my weight is a little below normal."','"Those weight charts are for normal people. I am not normal."']},
+  {n:20,t:"A client states, 'My wife is unfaithful. I think I am not worth anything.' Which of the following describes this assessment information? Select all that apply.",o:['This is subjective information or "chief complaint."','This information must be validated by significant others.','This objective information must be verified by individuals other than the client.','This information needs objective measurement by a mood rating scale.'],sata:true},
+  {n:21,t:"A patient in the psychiatric ward of VSMMC is exhibiting signs of paranoia. What is the most appropriate initial approach by the nurse?",o:['Stand very close and maintain eye contact','Speak in a loud, assertive tone','Approach from the front, introduce self calmly, and maintain a safe distance','Touch the patient gently to show concern']},
+  {n:22,t:"In building a therapeutic relationship with a patient diagnosed with schizophrenia, the nurse in VSMMC understands that:",o:['Social conversation builds trust','Listening and consistency are key','Giving advice strengthens the nurse\'s authority','Touch is always therapeutic']},
+  {n:23,t:"The nurse notes that a client in the VSMMC psychiatric unit is non-verbal but maintains eye contact and listens intently. The nurse interprets this as:",o:['Avoidant behavior','Passive-aggressiveness','A form of therapeutic communication','Readiness to participate']},
+  {n:24,t:"When establishing an initial nurse-client relationship, the nurse at VSMMC-CBS should explore with the client the:",o:['Client\'s perception of the presenting problem.','Occurrence of fantasies the client may experience.','Details of any ritualistic acts carried out by the client.','Client\'s feelings when external controls are instituted.']},
+  {n:25,t:"Nurse Myrna develops a counter-transference reaction. This is evidenced by:",o:['Revealing personal information to the client','Focusing on the feelings of the client.','Confronting the client about discrepancies in verbal or non-verbal behavior.','The client feels angry towards the nurse who resembles his mother.']},
+  {n:26,t:"A nurse in VSMMC is assigned to a manic client who is very talkative. The best nursing response to manage interaction is:",o:['Interrupt the client frequently','Listen briefly and redirect the conversation','Encourage continuous talking','Avoid interaction to prevent agitation']},
+  {n:27,t:"In the orientation phase of the nurse-patient relationship, the nurse should prioritize:",o:['Setting boundaries and goals','Reviewing progress','Evaluating the relationship','Allowing dependency']},
+  {n:28,t:"The nurse identifies that a client is exhibiting transference. The best action is to:",o:['Confront the client aggressively','Ignore the behavior','Explore the meaning behind the transference','Discharge the client']},
+  {n:29,t:"A psychiatric nurse at VSMMC is terminating care with a long-term patient. The priority during this termination phase is:",o:['Encouraging dependence','Reviewing progress and coping strategies','Creating new goals','Re-establishing rapport']},
+  {n:30,t:"The nurse has established a therapeutic relationship with a patient. The patient is beginning to share feelings openly with the nurse. The relationship has entered which phase according to Peplau's theory?",o:['Orientation','Identification','Exploitation','Resolution']},
+  {n:31,t:"A patient at VSMMC refuses to take medications. What is the best initial nursing response?",o:['Forcefully administer the medication','Document refusal without action','Explore the client\'s reasons for refusal','Call security immediately']},
+  {n:32,t:"Which of the following statements is true of the component of a therapeutic relationship: 'acceptance'?",o:['The nurse accepts the behavior of any inappropriate behavior.','It is avoiding judgments of the person, no matter what the behavior is.','It involves punishment for inappropriate behavior.','It is the ability of the nurse to perceive the meanings and feelings of the client and to communicate that understanding to the client.']},
+  {n:33,t:"The nurse initiating a therapeutic relationship with a client should explain the purpose, which is to:",o:['Alleviate stressors in life.','Allow the client to know the nurse\'s feelings.','Establish relationships.','Facilitate a positive change.']},
+  {n:34,t:"A psychiatric nurse at VSMMC uses silence during interaction. This is best understood as:",o:['A passive approach','An ineffective strategy','A way to avoid confrontation','An opportunity for the patient to reflect']},
+  {n:35,t:"The nurse-patient relationship is considered therapeutic when:",o:['The patient depends on the nurse for decisions','The nurse fulfills emotional needs of the patient','The patient is empowered to manage own care','The nurse talks more than the patient']},
+  {n:36,t:"Which of the following actions by a nurse at VSMMC violates therapeutic boundaries?",o:['Sharing personal information with the patient','Setting limits on behavior','Calling the patient by name','Documenting patient interaction']},
+  {n:37,t:"When using the technique of reflection, the nurse should:",o:['Repeat the client\'s words exactly','Offer personal opinions','Ask for clarification','Direct the client\'s thoughts to a solution']},
+  {n:38,t:"The nurse fails to assess personal values surrounding homosexuality before caring for a patient who is openly gay. The nurse is most at risk for which of the following when working with this patient?",o:['Holding a prejudice toward this patient','Neglecting to include the patient\'s desires in the plan of care','Being manipulated by this patient','Expressing shock when assessing the patient\'s history']},
+  {n:39,t:"During one-on-one interaction, a psychiatric nurse notes that the patient is fidgeting and avoiding eye contact. The nurse interprets this as:",o:['Disinterest','Anxiety or discomfort','Aggression','Manipulation']},
+  {n:40,t:"In the nurse-patient relationship, which phase is most crucial in establishing trust?",o:['Termination','Orientation','Working','Evaluation']},
+  {n:41,t:"Mr. Alden reports of losing his job, not being able to sleep at night, and feeling upset with his wife. Nurse Sara responds to the client, 'You may want to talk about your employment situation in group today.' The Nurse is using which therapeutic technique?",o:['Observations','Restating','Exploring','Focusing']},
+  {n:42,t:"Meryl, age 19, is highly dependent on her parents and fears leaving home to go away to college. Shortly before the semester starts, she complains that her legs are paralyzed and is rushed to the emergency department. When physical examination rules out a physical cause for her paralysis, the physician admits her to the psychiatric unit where she is diagnosed with conversion disorder. Meryl asks the nurse, 'Why has this happened to me?' What is the nurse's best response?",o:['"You\'ve developed this paralysis so you can stay with your parents. You must deal with this conflict if you want to walk again."','"It must be awful not to be able to move your legs. You may feel better if you realize the problem is psychological, not physical."','"Your problem is real but there is no physical basis for it. We\'ll work on what is going on in your life to find out why it\'s happened."','"It isn\'t uncommon for someone with your personality to develop a conversion disorder during times of stress."']},
+  {n:43,t:"Nicolas is experiencing hallucinations and tells the nurse, 'The voices are telling me I\'m no good.' The client asks if the nurse hears the voices. The most appropriate response by the nurse would be:",o:['"It is the voice of your conscience, which only you can control."','"No, I do not hear your voices, but I believe you can hear them."','"The voices are coming from within you and only you can hear them."','"Oh, the voices are a symptom of your illness; don\'t pay any attention to them."']},
+  {n:44,t:"Dervid with paranoid schizophrenia repeatedly uses profanity during an activity therapy session. Which response by the nurse would be most appropriate?",o:['"Your behavior won\'t be tolerated. Go to your room immediately."','"You\'re just doing this to get back at me for making you come to therapy."','"Your cursing is interrupting the activity. Take time out in your room for 10 minutes."','"I\'m disappointed in you. You can\'t control yourself even for a few minutes."']},
+  {n:45,t:"The appropriate action for a student nurse who says the wrong thing is to:",o:['Pretend that the student nurse did not say it.','Restate it by saying, "That didn\'t come out right. What I meant was..."','State that it was a joke.','Ignore the error, since no one is perfect.']},
+  {n:46,t:"A patient states, 'I hate spending time with my family. They\'re always on my back about something! I won\'t do anything they ask me to do.' Which response by the nurse reflects a behavioral perspective?",o:['"Let\'s play like I\'m your parent, and we\'ll practice some better ways to communicate that won\'t result in an argument."','"Some medicines really help with anger. Are you interested in talking to your physician about starting you on something?"','"That\'s probably your way of getting back at them for being strict with you when you were younger."','"If you agree to start doing what your parents request, then they have agreed to respect your privacy more."']},
+  {n:47,t:"The nurse understands that empathy is essential to the therapeutic relationship. When a patient makes the statement, 'I am just devastated that my marriage is falling apart,' the nurse can best show empathy through which of the following responses?",o:['"I feel so bad for what you are going through."','"You feel like your world is falling apart right now."','"I have been divorced too. I know how hard it is."','"It will get better; let\'s talk about it."']},
+  {n:48,t:"The client says to the nurse, 'I feel really close to you. You are the only true friend I have.' The most therapeutic response the nurse can make is:",o:['"I am sure there are other people in your life who are your friends; besides, we just met."','"It makes me feel good that you trust me so much; it is important for the work we are doing together."','"Since ours is a professional relationship, let\'s explore other opportunities in your life for friendship."','"We are not friends. This is strictly professional."']},
+  {n:49,t:"During a regular home health visit to an elderly client, the nurse observes that the client has feelings of hopelessness and despair. The client says, 'I\'m old, and my life has no purpose anymore. But promise me you won\'t tell anyone.' How should the nurse respond?",o:['"Don\'t worry, I won\'t tell anyone else."','"I\'m sorry, but I can\'t keep that kind of secret."','"Let\'s talk about something to cheer you up."','"What can we do to help you feel better?"']},
+  {n:50,t:"What would be the most appropriate action by the student nurse when the client asked the student nurse to keep it secret that the client plans to kill a family member?",o:['The student nurse must respect the client\'s privacy and not tell anyone.','The student nurse must tell the client that the student nurse cannot keep that secret and then report it to the instructor and/or staff members.','The student nurse must tell the client that the student nurse will keep the secret and then tell the instructor and/or staff members.','The student nurse must tell the instructor and then ask the instructor to keep it secret.']},
+  {n:51,t:"The nurse uses a variety of therapeutic communication skills when working with patients. Which of the following is a therapeutic goal that can be accomplished through the use of therapeutic communication skills?",o:['Inform the patient of priority problems','Assess the patient\'s perception of a problem','Assist the patient to control emotions','Provide the patient with a plan of action']},
+  {n:52,t:"Which one of the following goals of therapeutic communication would the nurse strive to attain first?",o:['Facilitate the client\'s expression of emotions.','Establish a therapeutic nurse-client relationship.','Teach the client and family necessary self-care skills.','Implement interventions designed to address the client\'s needs.']},
+  {n:53,t:"The nurse asks the patient what he would like to talk about. This is an example of:",o:['Broad opening.','Encouraging expression.','Focusing.','Offering self.']},
+  {n:54,t:"A patient says, 'It\'s been so long since I\'ve been with my family.' Which statement by the nurse is an example of restating?",o:['"You say you haven\'t seen your family in a while."','"Tell me when you last saw your family."','"Go on. Tell me more."','"When was the last time you saw your family?"']},
+  {n:55,t:"The patient expresses frustration that the doctor does not spend enough time with the patient when making rounds. The nurse replies, 'The doctors are very busy. What can I help you with?' The nurse incorporated which nontherapeutic technique in this response?",o:['Belittling','Defending','Disagreeing','Introducing an unrelated topic']},
+  {n:56,t:"A patient asks the nurse what she should do about her 'cheating' husband. The nurse replies, 'You should divorce him. You deserve better than that.' The nurse used which communication technique?",o:['Giving information','Verbalizing the implied','Giving advice','Agreeing']},
+  {n:57,t:"The nurse asks the client what that experience was like. Which communication skill is the nurse using?",o:['Encouraging expression','Encouraging description of perceptions','Exploring','Requesting an explanation']},
+  {n:58,t:"Which of the following are nontherapeutic techniques? Select all that apply.",o:['Voicing doubt','Agreeing','Challenging','Giving approval'],sata:true},
+  {n:59,t:"Which of the following statements would be an empathetic response in a client interaction?",o:['"You must have been embarrassed when your father yelled at you in the grocery store."','"You really should find your own housing and get out of the situation with your father."','"Well, it sounds like your father has difficulty controlling his temper."','"Why do you think your father chose that time and place to yell at you?"']},
+  {n:60,t:"The nurse says to the client, 'You become very anxious when we start talking about your drinking.' Which of the following techniques is the nurse using?",o:['Confronting behavior','Making an observation','Translating into feelings','Verbalizing the implied']},
+  {n:61,t:"Lithium carbonate is the drug of choice for:",o:['Acute agitation of schizophrenia','Agitated phase of paranoid states','Control of manic episodes of bipolar disorders','Modification of the depressive phase of major depressions']},
+  {n:62,t:"A client is receiving lithium carbonate. While this medication is being administered, it is important that the nurse:",o:['Test the client\'s urine weekly','Restrict the client\'s sodium intake','Monitor the client\'s blood level regularly','Withhold the client\'s other medications for 1 week']},
+  {n:63,t:"Neuroleptics are the drug of choice to relieve the symptoms of:",o:['Psychosis','Depression','Hyperkinesis','Narcotic withdrawal']},
+  {n:64,t:"A drug such as biperiden (akineton), or benztropine (cogentin) is often prescribed in conjunction with:",o:['Barbiturates','Antidepressants','Antipsychotic agents','Antianxiety agents']},
+  {n:65,t:"Photosensitization is a side effect associated with the use of:",o:['Lithium carbonate (Lithane)','Thioridazine hydrochloride (Mellaril)','Methylphenidate (Ritalin)','Chlorpromazine hydrochloride (Thorazine)']},
+  {n:66,t:"An extrapyramidal symptom that is a potentially irreversible side effect of chlorpromazine and other antipsychotic drugs is:",o:['Torticollis','Oculogyric crisis','Tardive dyskinesia','Pseudoparkinsonism']},
+  {n:67,t:"A client receiving a high-dose chlorpromazine hydrochloride has developed tremors of the hands. The nurse should:",o:['Withhold the medication','Tell the client it is transitory','Report the symptoms to the physician','Give the client finger exercises to perform']},
+  {n:68,t:"When monoamine oxidase inhibitors (MAOIs) are prescribed, the client should be cautioned against:",o:['Prolonged exposure to the sun','Ingesting wines and aged cheeses','Engaging in active physical exercises','All of the above']},
+  {n:69,t:"If a client does not abide by their diet restrictions while taking monoamine oxidase inhibitors, it is likely that they will develop:",o:['Generalized urticaria','An occipital headache','Severe muscle spasm','Sudden, severe hypotension']},
+  {n:70,t:"Abrupt withdrawal from barbiturate use could cause a person to experience:",o:['Ataxia','Urticaria','Diarrhea','Seizures']},
+  {n:71,t:"Identify the serum lithium level for maintenance and safety:",o:['0.1 to 1.0 mEq/L','0.5 to 1.5 mEq/L','10 to 50 mEq/L','50 to 100 mEq/L']},
+  {n:72,t:"What are the most common types of side effects from SSRIs?",o:['Dizziness, drowsiness, dry mouth','Convulsions, respiratory difficulties','Diarrhea, weight gain','Jaundice, agranulocytosis']},
+  {n:73,t:"Benztropine (Cogentin) is used to treat the extrapyramidal effects induced by antipsychotics. This drug exerts its effect by:",o:['Increasing the level of acetylcholine in the CNS','Blocking the cholinergic activity in the CNS','Increasing norepinephrine in the CNS','Decreasing the anxiety causing muscle rigidity']},
+  {n:74,t:"Additive CNS depression can occur when combining a sedative-hypnotic with which drug?",o:['Cocaine','Amitriptyline (Elavil)','Methylphenidate (Ritalin)','Amphetamine (Adderall)']},
+  {n:75,t:"A client has been receiving chlorpromazine (Thorazine), an antipsychotic, to treat his psychosis. Which findings should alert the nurse that the client is experiencing pseudoparkinsonism?",o:['Extremity and neck spasms, facial grimacing, and jerky movements','Involuntary rolling of eyeballs','Tremors, shuffling gait, and masklike face','Restlessness, difficulty sitting still, and pacing']},
+  {n:76,t:"The nurse must administer a medication to reverse or prevent Parkinson-type symptoms in a client receiving an antipsychotic. The medication the client will likely receive is:",o:['Diphenhydramine (Benadryl)','Propranolol (Inderal)','Benztropine (Cogentin)','Haloperidol (Haldol)']},
+  {n:77,t:"Most antipsychotic medications exert which of the following effects on the CNS?",o:['Sedate the CNS by stimulating serotonin at the synaptic cleft','Depress the CNS by blocking the postsynaptic transmission of dopamine, serotonin, and norepinephrine','Depress the CNS by stimulating the release of acetylcholine','Stimulate the CNS by blocking postsynaptic dopamine, norepinephrine, and serotonin receptors']},
+  {n:78,t:"A dystonic reaction can be caused by which medication?",o:['Haloperidol (Haldol)','Diazepam (Valium)','Clonazepam (Klonopin)','Amitriptyline (Elavil)']},
+  {n:79,t:"How long after amitriptyline (Elavil) therapy begins can the nurse expect the client to show improved psychological symptoms?",o:['2 to 4 days','4 to 6 days','6 to 8 days','10 to 14 days']},
+  {n:80,t:"A client with major depression must take tranylcypromine sulfate (Parnate), a monoamine oxidase inhibitor (MAOI). During medication teaching, the nurse should instruct the client to avoid consuming:",o:['Whole grain bread','Free-range poultry','Fresh fish','Aged cheese']},
+  {n:81,t:"In remotivation therapy, when the participant signifies a lack of knowledge or recollection of the topic, what is the best response of the nurse?",o:['Accept if the client chooses not to reply','Reinforce patient\'s memory','Confirm the patient\'s history by checking the patient\'s chart','Reintroduce another topic']},
+  {n:82,t:"Anna, during dance therapy, suddenly stops making dance moves and complains of a headache. What is the best response of the nurse?",o:['Continue the therapy for the sake of other participants','Allow Anna to rest and ensure her comfort','Administer paracetamol','Terminate the therapy']},
+  {n:83,t:"Which of the following is a correct statement about dance therapy?",o:['The dance moves portrayed by the patients are expressions of their feelings and emotions','The nurses may not copy the dance moves of the patient','Dance therapy is best intended for hyperactive patients','Both A and C']},
+  {n:84,t:"The best response for a silent patient during remotivation therapy is:",o:['Reinforce the topic','Allow the silence','Console the patient by touching or hugging him or her','Terminate the therapy']},
+  {n:85,t:"Which of the following best exemplifies the orientation phase of a nurse-patient relationship in remotivation therapy?",o:['Offering the meaning of the poem','Teaching the patient the meaning of the pictures shown','Selecting the general topics of the session','Provide a climate of acceptance']},
+  {n:86,t:"It is generally considered that cognitive behavioral therapy changes:",o:['Thought processes','Behavior','Thoughts and behavior','Mood states']},
+  {n:87,t:"The nurse is evaluating the effectiveness of guided imagery for a client with preoperative anxiety. Which client statement should indicate to the nurse that the therapy has been successful?",o:['"I hope that I don\'t have dreams about the images we used tonight."','"It is a real challenge to concentrate while I have so much on my mind."','"I will need to set up some practice time for next week."','"The images and exercises are selected to reduce anxiety about the surgery."']},
+  {n:88,t:"What is the primary goal of music therapy?",o:['To improve cognitive function','To enhance emotional expression','To promote relaxation and reduce stress','All of the above']},
+  {n:89,t:"Which type of music therapy involves creating music to express emotions?",o:['Receptive music therapy','Active music therapy','Music-assisted relaxation','Music-based cognitive therapy']},
+  {n:90,t:"What is the primary focus of dance therapy?",o:['To improve physical function','To enhance emotional expression','To promote social interaction','All of the above']},
+  {n:91,t:"Which type of dance therapy involves matching/echoing the person\'s movements to establish nonverbal relationships?",o:['Authentic movement','Mirroring','Jumping rhythm','Movement metaphor']},
+  {n:92,t:"What is the primary goal of remotivational therapy?",o:['To improve cognitive function','To enhance emotional expression','To promote social interaction and motivation','To reduce stress and anxiety']},
+  {n:93,t:"What is the primary goal of guided imagery therapy?",o:['To improve cognitive function','To enhance emotional expression','To promote relaxation and reduce stress','To improve physical function']},
+  {n:94,t:"Which type of guided imagery involves working with spontaneous imagery generated by the client and facilitated by the therapist?",o:['Progressive muscle relaxation','Imagery and drawing','Guided affective imagery','Scripted guided imagery']},
+  {n:95,t:"What is the primary goal of adult play therapy?",o:['To improve cognitive function','To enhance emotional expression','To promote relaxation and reduce stress','To improve social interaction and relationships']},
+  {n:96,t:"Which type of adult play therapy involves using creative activities to express emotions?",o:['Art therapy','Play therapy','Drama therapy','Music therapy']},
+  {n:97,t:"What is the primary goal of guided imagery therapy in individuals with chronic pain?",o:['To improve cognitive function','To enhance emotional expression','To promote relaxation and reduce stress','To improve physical function']},
+  {n:98,t:"What is the primary focus of dance therapy in individuals with Parkinson\'s disease?",o:['To improve physical function','To enhance emotional expression','To promote relaxation and reduce stress','To improve social interaction']},
+  {n:99,t:"Which of the following is an example of adult play therapy?",o:['A 35-year-old woman attending a painting class to explore her creativity and express her emotions','A 40-year-old woman participating in a Zumba class to improve her physical health','A 50-year-old woman attending a cooking class to learn new recipes','A 60-year-old man watching TV to relax and unwind']},
+  {n:100,t:"What are the typical phases of remotivation therapy?",o:['Assessment, Planning, Implementation, Evaluation','Introduction, Exploration, Action, Maintenance','Climate Setting, Topic Selection, Group Interaction, Evaluation','Preparation, Implementation, Follow-up, Termination']}
+];
+
+// ═══════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════
+let state = {
+  student: { name:'', section:'', code:'' },
+  answers: {},   // { qNum: 'A' } or { qNum: ['A','C'] }
+  flagged: {},
+  currentQ: 1,
+  timerInterval: null,
+  timeLeft: CONFIG.examDurationMinutes * 60,
+  submitted: false
+};
+
+// ═══════════════════════════════════════════════════════════
+//  STORAGE (localStorage for persistence)
+// ═══════════════════════════════════════════════════════════
+const STORAGE_KEY = 'nsg127_results';
+
+function saveResult(result) {
+  let results = getAllResults();
+  results.push(result);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(results));
+}
+
+function getAllResults() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch(e) { return []; }
+}
+
+function clearAllResults() {
+  localStorage.removeItem(STORAGE_KEY);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SCREEN MANAGEMENT
+// ═══════════════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.style.display = 'none';
+    s.classList.remove('active');
+  });
+  const el = document.getElementById(id);
+  el.style.display = (id === 'examScreen') ? 'flex' : 'block';
+  el.classList.add('active');
+}
+
+function showLogin() { showScreen('loginScreen'); }
+
+// ═══════════════════════════════════════════════════════════
+//  LOGIN
+// ═══════════════════════════════════════════════════════════
+function startExam() {
+  const name = document.getElementById('studentName').value.trim();
+  const section = document.getElementById('studentSection').value.trim();
+  const code = document.getElementById('accessCode').value.trim().toUpperCase();
+  const errEl = document.getElementById('loginError');
+
+  if (!name) { showError(errEl, 'Please enter your full name.'); return; }
+  if (!section) { showError(errEl, 'Please enter your section.'); return; }
+  if (!code) { showError(errEl, 'Please enter your access code.'); return; }
+  if (!CONFIG.validCodes.includes(code)) {
+    showError(errEl, 'Invalid access code. Please check with your instructor.');
+    return;
+  }
+
+  errEl.style.display = 'none';
+
+  state.student = { name, section, code };
+  state.answers = {};
+  state.flagged = {};
+  state.currentQ = 1;
+  state.timeLeft = CONFIG.examDurationMinutes * 60;
+  state.submitted = false;
+
+  document.getElementById('topStudentName').textContent = name;
+
+  buildNavBar();
+  renderQuestion(1);
+  startTimer();
+  showScreen('examScreen');
+}
+
+function showError(el, msg) {
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+// ═══════════════════════════════════════════════════════════
+//  TIMER
+// ═══════════════════════════════════════════════════════════
+function startTimer() {
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  updateTimerDisplay();
+  state.timerInterval = setInterval(() => {
+    state.timeLeft--;
+    updateTimerDisplay();
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timerInterval);
+      autoSubmit();
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const h = Math.floor(state.timeLeft / 3600);
+  const m = Math.floor((state.timeLeft % 3600) / 60);
+  const s = state.timeLeft % 60;
+  const el = document.getElementById('timerDisplay');
+  el.textContent = `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  el.className = 'timer-display';
+  if (state.timeLeft <= 300) el.classList.add('danger');
+  else if (state.timeLeft <= 600) el.classList.add('warning');
+}
+
+function autoSubmit() {
+  showToast('⏰ Time is up! Submitting automatically...');
+  setTimeout(confirmSubmit, 1500);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  QUESTION NAV BAR
+// ═══════════════════════════════════════════════════════════
+function buildNavBar() {
+  const nav = document.getElementById('qNav');
+  nav.innerHTML = '';
+  for (let i = 1; i <= 100; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'q-nav-btn';
+    btn.id = `nav-${i}`;
+    btn.textContent = i;
+    btn.onclick = () => navigateTo(i);
+    nav.appendChild(btn);
+  }
+  updateNavBar();
+}
+
+function updateNavBar() {
+  for (let i = 1; i <= 100; i++) {
+    const btn = document.getElementById(`nav-${i}`);
+    if (!btn) continue;
+    btn.className = 'q-nav-btn';
+    if (state.answers[i] !== undefined && state.answers[i] !== null && 
+        !(Array.isArray(state.answers[i]) && state.answers[i].length === 0)) btn.classList.add('answered');
+    if (state.flagged[i]) btn.classList.add('flagged');
+    if (i === state.currentQ) btn.classList.add('current');
+  }
+  // Scroll current into view
+  const curr = document.getElementById(`nav-${state.currentQ}`);
+  if (curr) curr.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+
+  // Update progress bar
+  const answered = Object.keys(state.answers).filter(k => {
+    const v = state.answers[k];
+    return v !== undefined && v !== null && !(Array.isArray(v) && v.length === 0);
+  }).length;
+  document.getElementById('progressFill').style.width = `${(answered/100)*100}%`;
+  document.getElementById('topQNum').textContent = state.currentQ;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RENDER QUESTION
+// ═══════════════════════════════════════════════════════════
+function getSection(n) {
+  for (const [sec, [start, end]] of Object.entries(SECTIONS)) {
+    if (n >= start && n <= end) return sec;
+  }
+  return '';
+}
+
+function renderQuestion(n) {
+  state.currentQ = n;
+  const q = QUESTIONS[n-1];
+  const isSATA = !!q.sata;
+  const content = document.getElementById('examContent');
+  const letters = ['A','B','C','D'];
+  const current = state.answers[n];
+
+  let optionsHTML = '';
+  q.o.forEach((opt, i) => {
+    const letter = letters[i];
+    const isSelected = isSATA
+      ? (Array.isArray(current) && current.includes(letter))
+      : current === letter;
+    optionsHTML += `
+      <li class="option-item${isSelected?' selected':''}${isSATA?' sata-option':''}" onclick="selectOption(${n},'${letter}')">
+        <div class="option-bubble">${letter}</div>
+        <div class="option-text">${opt}</div>
+      </li>`;
+  });
+
+  const isFlagged = !!state.flagged[n];
+  const isFirst = n === 1;
+  const isLast = n === 100;
+
+  content.innerHTML = `
+    <div class="section-badge">${getSection(n)}</div>
+    <div class="question-card">
+      <div class="q-number-row">
+        <span class="q-num">Question ${n} of 100</span>
+        <button class="flag-btn${isFlagged?' active':''}" onclick="toggleFlag(${n})">
+          🚩 ${isFlagged ? 'Flagged' : 'Flag'}
+        </button>
+      </div>
+      ${isSATA ? '<span class="sata-hint">⚠ Select all that apply</span>' : ''}
+      <div class="q-text">${q.t}</div>
+      <ul class="options-list">${optionsHTML}</ul>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn-nav" onclick="navigateTo(${n-1})" ${isFirst?'disabled':''}>← Previous</button>
+      ${isLast
+        ? `<button class="btn-nav primary" onclick="openSubmitModal()">Review & Submit →</button>`
+        : `<button class="btn-nav primary" onclick="navigateTo(${n+1})">Next →</button>`}
+    </div>
+    ${isLast ? `<button class="btn-submit" onclick="openSubmitModal()">✓ Submit Examination</button>` : ''}
+  `;
+  updateNavBar();
+}
+
+function selectOption(n, letter) {
+  const q = QUESTIONS[n-1];
+  if (q.sata) {
+    if (!state.answers[n]) state.answers[n] = [];
+    const arr = state.answers[n];
+    const idx = arr.indexOf(letter);
+    if (idx > -1) arr.splice(idx, 1);
+    else arr.push(letter);
+    state.answers[n] = [...arr].sort();
+  } else {
+    state.answers[n] = letter;
+  }
+  renderQuestion(n);
+}
+
+function toggleFlag(n) {
+  state.flagged[n] = !state.flagged[n];
+  renderQuestion(n);
+  showToast(state.flagged[n] ? '🚩 Question flagged for review' : 'Flag removed');
+}
+
+function navigateTo(n) {
+  if (n < 1 || n > 100) return;
+  renderQuestion(n);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SUBMIT
+// ═══════════════════════════════════════════════════════════
+function openSubmitModal() {
+  const answered = Object.keys(state.answers).filter(k => {
+    const v = state.answers[k];
+    return v !== undefined && !(Array.isArray(v) && v.length === 0);
+  }).length;
+  const unanswered = 100 - answered;
+  const flagged = Object.values(state.flagged).filter(Boolean).length;
+
+  let msg = `You have answered <strong>${answered}/100</strong> questions.`;
+  if (unanswered > 0) msg += ` <span style="color:var(--red)">${unanswered} unanswered.</span>`;
+  if (flagged > 0) msg += ` <span style="color:#ff9f43">${flagged} flagged for review.</span>`;
+  msg += ' Once submitted, you cannot change your answers.';
+  document.getElementById('submitModalMsg').innerHTML = msg;
+  openModal('submitModal');
+}
+
+function confirmSubmit() {
+  closeModal('submitModal');
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  state.submitted = true;
+  gradeExam();
+}
+
+function gradeExam() {
+  let correct = 0;
+  const results = [];
+
+  QUESTIONS.forEach(q => {
+    const n = q.n;
+    const answer = state.answers[n];
+    const key = ANSWER_KEY[n];
+    let isCorrect = false;
+
+    if (Array.isArray(key)) {
+      // SATA
+      const studentSorted = Array.isArray(answer) ? [...answer].sort() : [];
+      const keySorted = [...key].sort();
+      isCorrect = JSON.stringify(studentSorted) === JSON.stringify(keySorted);
+    } else {
+      isCorrect = answer === key;
+    }
+
+    if (isCorrect) correct++;
+    results.push({ n, question: q.t, key, answer: answer || null, correct: isCorrect, sata: !!q.sata, options: q.o });
+  });
+
+  const pct = Math.round((correct / 100) * 100);
+  const passed = pct >= CONFIG.passingScore;
+
+  const resultObj = {
+    id: Date.now(),
+    name: state.student.name,
+    section: state.student.section,
+    code: state.student.code,
+    score: correct,
+    percentage: pct,
+    passed,
+    timestamp: new Date().toLocaleString('en-PH'),
+    details: results
+  };
+
+  saveResult(resultObj);
+  showResults(resultObj);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  RESULTS
+// ═══════════════════════════════════════════════════════════
+function showResults(r) {
+  showScreen('resultsScreen');
+
+  const icon = r.passed ? '🎉' : '📖';
+  const circumference = 2 * Math.PI * 54;
+  const fill = circumference - (r.percentage / 100) * circumference;
+
+  let reviewHTML = '';
+  r.details.forEach(d => {
+    const letters = ['A','B','C','D'];
+    const keyArr = Array.isArray(d.key) ? d.key : [d.key];
+    const studentArr = Array.isArray(d.answer) ? d.answer : (d.answer ? [d.answer] : []);
+    const keyLabels = keyArr.map(k => `${k}: ${d.options[letters.indexOf(k)]}`).join(', ');
+    const studentLabels = studentArr.length
+      ? studentArr.map(k => `${k}: ${d.options[letters.indexOf(k)]}`).join(', ')
+      : null;
+
+    let answerRows = '';
+    if (!studentLabels) {
+      answerRows = `<div class="review-ans-row skipped"><span class="ans-icon">—</span> Not answered · Correct: ${keyLabels}</div>`;
+    } else if (d.correct) {
+      answerRows = `<div class="review-ans-row student-correct"><span class="ans-icon">✓</span> ${studentLabels}</div>`;
+    } else {
+      answerRows = `
+        <div class="review-ans-row student-wrong"><span class="ans-icon">✗</span> Your answer: ${studentLabels}</div>
+        <div class="review-ans-row correct-show"><span class="ans-icon">✓</span> Correct: ${keyLabels}</div>
+      `;
+    }
+
+    reviewHTML += `
+      <div class="review-item ${d.correct ? 'correct-ans' : 'wrong-ans'}">
+        <div class="review-q-row">
+          <span class="review-q-num">Q${d.n}</span>
+          <span class="review-q-text">${d.question}</span>
+        </div>
+        <div class="review-answers">${answerRows}</div>
+      </div>
+    `;
+  });
+
+  document.getElementById('resultsContainer').innerHTML = `
+    <div class="results-header">
+      <div class="result-icon">${icon}</div>
+      <div class="result-student-name">${r.name}</div>
+      <div class="result-student-code">Code: ${r.code} · ${r.section}</div>
+      <div class="score-ring-wrap">
+        <div class="score-ring">
+          <svg width="130" height="130" viewBox="0 0 130 130">
+            <circle class="score-ring-bg" cx="65" cy="65" r="54"/>
+            <circle class="score-ring-fill" cx="65" cy="65" r="54"
+              stroke-dasharray="${circumference}"
+              stroke-dashoffset="${fill}"/>
+          </svg>
+          <div class="score-center">
+            <div class="score-pct">${r.percentage}%</div>
+            <div class="score-label">Score</div>
+          </div>
+        </div>
+      </div>
+      <div class="pass-fail-badge ${r.passed ? 'pass' : 'fail'}">
+        ${r.passed ? '✓ PASSED' : '✗ NEEDS REVIEW'}
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-val correct">${r.score}</span>
+        <span class="stat-lbl">Correct</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-val wrong">${100 - r.score}</span>
+        <span class="stat-lbl">Incorrect</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-val">${r.percentage}%</span>
+        <span class="stat-lbl">Percentage</span>
+      </div>
+    </div>
+
+    <div class="section-title">Question Review</div>
+    ${reviewHTML}
+
+    <div style="text-align:center;padding-top:24px;color:var(--grey);font-size:13px;">
+      Submitted: ${r.timestamp}<br>
+      <em>Your results have been saved to your instructor.</em>
+    </div>
+  `;
+
+  // Animate ring
+  setTimeout(() => {
+    const ring = document.querySelector('.score-ring-fill');
+    if (ring) { ring.style.transition = 'stroke-dashoffset 1.5s cubic-bezier(0.4,0,0.2,1)'; }
+  }, 100);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  ADMIN
+// ═══════════════════════════════════════════════════════════
+function openAdminModal() {
+  document.getElementById('adminPwd').value = '';
+  document.getElementById('adminError').style.display = 'none';
+  openModal('adminModal');
+}
+
+function checkAdmin() {
+  const pwd = document.getElementById('adminPwd').value;
+  if (pwd === CONFIG.adminPassword) {
+    closeModal('adminModal');
+    loadAdminScreen();
+    showScreen('adminScreen');
+  } else {
+    const el = document.getElementById('adminError');
+    el.textContent = 'Incorrect password. Please try again.';
+    el.style.display = 'block';
+  }
+}
+
+function loadAdminScreen() {
+  const results = getAllResults();
+  const container = document.getElementById('adminTableContainer');
+
+  if (results.length === 0) {
+    container.innerHTML = `
+      <div class="empty-admin">
+        <div class="big-icon">📋</div>
+        <div style="font-size:16px;font-weight:600;margin-bottom:8px;">No results yet</div>
+        <div style="font-size:14px;">Student submissions will appear here once they complete the exam.</div>
+      </div>`;
+    return;
+  }
+
+  // Sort by timestamp descending
+  const sorted = [...results].sort((a,b) => b.id - a.id);
+
+  let rows = sorted.map((r, i) => `
+    <tr>
+      <td>${sorted.length - i}</td>
+      <td><strong>${r.name}</strong></td>
+      <td>${r.section}</td>
+      <td><code style="font-size:12px;background:#f1f5f9;padding:2px 6px;border-radius:4px;">${r.code}</code></td>
+      <td>${r.score}/100</td>
+      <td><span class="score-pill ${r.passed?'pass':'fail'}">${r.percentage}% ${r.passed?'✓':'✗'}</span></td>
+      <td style="color:var(--grey);font-size:12px;">${r.timestamp}</td>
+    </tr>
+  `).join('');
+
+  const avg = Math.round(results.reduce((s,r) => s + r.percentage, 0) / results.length);
+  const passCount = results.filter(r => r.passed).length;
+
+  container.innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px;">
+      <div class="stat-card"><span class="stat-val">${results.length}</span><span class="stat-lbl">Submitted</span></div>
+      <div class="stat-card"><span class="stat-val correct">${passCount}</span><span class="stat-lbl">Passed</span></div>
+      <div class="stat-card"><span class="stat-val">${avg}%</span><span class="stat-lbl">Class Average</span></div>
+    </div>
+    <div class="admin-table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Student Name</th><th>Section</th><th>Code</th><th>Score</th><th>Result</th><th>Submitted</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function exportCSV() {
+  const results = getAllResults();
+  if (!results.length) { showToast('No results to export.'); return; }
+  const header = 'No,Name,Section,Code,Score,Percentage,Passed,Timestamp\n';
+  const rows = results.map((r,i) =>
+    `${i+1},"${r.name}","${r.section}","${r.code}",${r.score},${r.percentage}%,${r.passed?'Yes':'No'},"${r.timestamp}"`
+  ).join('\n');
+  const blob = new Blob([header+rows], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'NSG127_exam_results.csv';
+  a.click(); URL.revokeObjectURL(url);
+  showToast('✓ CSV exported!');
+}
+
+function clearResults() {
+  if (!confirm('Clear ALL exam results? This cannot be undone.')) return;
+  clearAllResults();
+  loadAdminScreen();
+  showToast('Results cleared.');
+}
+
+// ═══════════════════════════════════════════════════════════
+//  MODALS & TOAST
+// ═══════════════════════════════════════════════════════════
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// Prevent going back on browser
+history.pushState(null, null, location.href);
+window.addEventListener('popstate', () => history.pushState(null, null, location.href));
+</script>
+</body>
+</html>
